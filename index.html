@@ -538,6 +538,14 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
       ks.forEach(function(k){ or.call(localStorage, k); });
       try { sessionStorage.clear(); } catch(e){}
     };
+    window.wpHapusWarung = function(id){
+      var ks = [];
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (id === '1' ? ok(k) : k.indexOf('w' + id + ':') === 0) ks.push(k);
+      }
+      ks.forEach(function(k){ or.call(localStorage, k); });
+    };
   })();
 </script>
 <script>
@@ -879,7 +887,7 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
   pilih('kul');
 
   /* ===== v0.3: versi, bahasa, tema, salin/tempel data ===== */
-  var VERSI = 'v1.3';
+  var VERSI = 'v1.4';
   var MON_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var LANG = {
     id: {mode:'Mode Tampilan', mL:'Mode Terang aktif', mD:'Mode Gelap aktif', pref:'Preferensi', trx:'Transaksi',
@@ -958,6 +966,9 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
     else if (a === 'shr') bagikanPdf();
     else if (a === 'wsw') pilihWarung(el.getAttribute('data-id'));
     else if (a === 'wbaru') warungBaru();
+    else if (a === 'wdel') tanyaHapusWarung(el.getAttribute('data-id'));
+    else if (a === 'wdelok') hapusWarung(el.getAttribute('data-id'));
+    else if (a === 'wbatal') bukaWrg();
   });
   function salin(ta){
     var v = ta.value;
@@ -1034,11 +1045,24 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
     var d = wrgDaftar(), cur = window.wpAktif, en = lang === 'en';
     var h = '<h3>' + (en ? 'Switch shop' : 'Ganti warung') + '</h3>';
     d.forEach(function(x){
-      h += '<button type="button" class="zst" data-a="wsw" data-id="' + esc(x.id) + '"><div class="zt"><b>' + esc(wrgNama(x.id)) + '</b><span>' + (x.id === cur ? (en ? 'Active now' : 'Sedang dipakai') : (en ? 'Has its own PIN and data' : 'PIN dan data sendiri')) + '</span></div></button>';
+      var hapus = d.length > 1 ? '<button type="button" data-a="wdel" data-id="' + esc(x.id) + '" style="background:none;border:0;color:var(--out);font-weight:700;padding:8px;cursor:pointer">' + (en ? 'Delete' : 'Hapus') + '</button>' : '';
+      h += '<div style="display:flex;align-items:center;gap:6px"><button type="button" class="zst" style="flex:1" data-a="wsw" data-id="' + esc(x.id) + '"><div class="zt"><b>' + esc(wrgNama(x.id)) + '</b><span>' + (x.id === cur ? (en ? 'Active now' : 'Sedang dipakai') : (en ? 'Has its own PIN and data' : 'PIN dan data sendiri')) + '</span></div></button>' + hapus + '</div>';
     });
     h += '<button type="button" class="zst" data-a="wbaru"><div class="zt"><b>+ ' + (en ? 'Add new shop' : 'Tambah warung baru') + '</b><span>' + (en ? 'Starts empty, with its own PIN' : 'Mulai kosong, dengan PIN baru') + '</span></div></button>';
     h += '<div class="zbtn"><button type="button" data-a="x">' + L().tutup + '</button></div>';
     dlg(h);
+  }
+  function tanyaHapusWarung(id){
+    aktif = null;
+    var en = lang === 'en';
+    dlg('<h3>' + (en ? 'Delete this shop?' : 'Hapus warung ini?') + '</h3><p class="zpm">' + esc(wrgNama(id)) + (en ? ': all its data will be erased and cannot be recovered.' : ': semua datanya akan terhapus dan tidak bisa dikembalikan.') + '</p><div class="zbtn"><button type="button" data-a="wbatal">' + (en ? 'Cancel' : 'Batal') + '</button><button type="button" class="f" data-a="wdelok" data-id="' + esc(id) + '">' + (en ? 'Delete' : 'Hapus') + '</button></div>');
+  }
+  function hapusWarung(id){
+    var sisa = wrgDaftar().filter(function(x){ return x.id !== id; });
+    if (!sisa.length){ dlgTutup(); return; }
+    try { window.wpHapusWarung(id); wpRaw.set('wp-daftar', JSON.stringify(sisa)); } catch(e){}
+    if (id === window.wpAktif){ try { wpRaw.set('wp-aktif', sisa[0].id); } catch(e){} location.reload(); }
+    else bukaWrg();
   }
   function pilihWarung(id){
     if (!id || id === window.wpAktif){ dlgTutup(); return; }
