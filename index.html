@@ -1,9 +1,4 @@
 <!doctype html><html><head>
-<script>
-window.__errs = [];
-window.addEventListener('error', function(e){ window.__errs.push('ERR: ' + (e.message || e.type) + ' @' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')); });
-window.addEventListener('unhandledrejection', function(e){ window.__errs.push('PROMISE: ' + (e.reason && e.reason.message || e.reason)); });
-</script>
 <meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="id">
@@ -354,6 +349,10 @@ body{font-family:var(--sans)}
 .lock{background:linear-gradient(180deg,#EEF4FF,#DCE8FB)}
 :root[data-theme="dark"] .lock{background:#0B1A36}
 .cover,.cv-frame,#onb{background:linear-gradient(160deg,#3D9BFF,#0A5AD6) !important}
+.cv-brand{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;pointer-events:none}
+.cv-brand img{border-radius:28px;box-shadow:0 16px 36px rgba(0,0,0,.28)}
+.cv-name{font-size:34px;font-weight:800;letter-spacing:-.5px}
+.cv-hint{font-size:15px;color:#DCEBFF;font-weight:600}
 button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !important;color:#fff !important;border-radius:20px !important}
 </style>
 </head>
@@ -455,7 +454,7 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
 <div class="modal" id="dlg"><div class="box zbox" id="dlgBox" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
 
-<div class="cover" id="cover"><div class="cv-frame" id="cvFrame"><button class="cv-go" id="cvLogin" type="button" aria-label="Login"></button></div></div>
+<div class="cover" id="cover"><div class="cv-frame" id="cvFrame"><div class="cv-brand"><img src="icon-192.png" alt="" width="120" height="120"><div class="cv-name">WarungPro</div><div class="cv-hint">Ketuk untuk masuk</div></div><button class="cv-go" id="cvLogin" type="button" aria-label="Login"></button></div></div>
 
 <div class="lock" id="lock">
   <div class="lt">
@@ -1464,23 +1463,4 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
 if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
 
-<script id="debug-layar">
-(function(){
-  var errs = window.__errs || [];
-  window.addEventListener('load', function(){
-    setTimeout(function(){
-      var oc = document.getElementById('oc'), onb = document.getElementById('onb');
-      var box = document.createElement('div');
-      box.style.cssText = 'position:fixed;left:6px;right:6px;bottom:6px;z-index:999;background:#000;color:#0f0;font:11px/1.4 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;word-break:break-all;max-height:40vh;overflow:auto';
-      var txt = 'DEBUG WarungPro\n';
-      txt += 'oc ada: ' + !!oc + ' | isi(panjang): ' + (oc ? oc.innerHTML.length : '-') + '\n';
-      if (onb) { var c = getComputedStyle(onb); txt += 'onb display: ' + c.display + ' opacity: ' + c.opacity + ' z: ' + c.zIndex + '\n'; }
-      if (oc) { var d = getComputedStyle(oc); var r = oc.getBoundingClientRect(); txt += 'oc display: ' + d.display + ' vis: ' + d.visibility + ' op: ' + d.opacity + ' | box: ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' top ' + Math.round(r.top) + '\n'; }
-      txt += 'layar: ' + innerWidth + 'x' + innerHeight + ' | bahasa: ' + (localStorage.getItem('warung-lang') || '-') + '\n';
-      txt += 'error: ' + (errs.length ? errs.join(' ; ') : 'tidak ada') + '\n';
-      box.textContent = txt;
-      document.body.appendChild(box);
-    }, 1800);
-  });
-})();
-</script></body></html>
+</body></html>
