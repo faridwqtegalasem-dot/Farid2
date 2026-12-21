@@ -435,6 +435,7 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
       <div class="zrow"><div class="zico sun" id="mIco">☀</div><div class="zt"><b data-i="mode">Mode Tampilan</b><span id="mSub"></span></div><button class="zsw on" id="thSw" type="button" role="switch" aria-label="Mode Tampilan"></button></div>
       <button class="zst" id="sNama" type="button" style="border-top:1px solid var(--bd);margin-top:6px"><span class="zico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l1.5-5h13L20 9M4 9v11h16V9M4 9a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0A2.7 2.7 0 0 0 20 9M10 20v-5h4v5"/></svg></span><div class="zt"><b data-i="nmT">Nama Warung</b><span id="nmSub"></span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
+    <div class="zc"><div class="zlb">Warung</div><button class="zst" id="sWrg" type="button"><span class="zico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 7l2-3h12l2 3M4 7v12h16V7M9 12h6"/></svg></span><div class="zt"><b id="wrgT">Ganti warung</b><span id="wrgS"></span></div><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
     <div class="zc"><div class="zlb">Bahasa / Language</div>
       <div class="zlg"><button id="lgId" type="button"><span class="zfl" style="background:linear-gradient(#E53935 50%,#fff 50%)"></span>Indonesia</button><button id="lgEn" type="button"><span class="zfl" style="background:linear-gradient(#1F3C88 50%,#C8102E 50%)"></span>English</button></div>
     </div>
@@ -507,6 +508,36 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
 
 
 
+<script>
+  /* ===== Banyak warung: tiap warung punya kunci data sendiri; warung pertama memakai kunci lama ===== */
+  (function(){
+    var SG = Storage.prototype, og = SG.getItem, os = SG.setItem, or = SG.removeItem;
+    var GLOBAL = {'warung-lang':1,'warung-tema':1,'wp-daftar':1,'wp-aktif':1};
+    function ok(key){ return /^(warung-|catatan-warung-)/.test(key) && !GLOBAL[key]; }
+    function ns(id, key){ return id === '1' ? key : 'w' + id + ':' + key; }
+    var aktif = '1';
+    try { aktif = og.call(localStorage, 'wp-aktif') || '1'; } catch(e){}
+    window.wpAktif = aktif;
+    window.wpRaw = {
+      get: function(k){ return og.call(localStorage, k); },
+      set: function(k, v){ os.call(localStorage, k, v); },
+      del: function(k){ or.call(localStorage, k); },
+      ns: ns
+    };
+    SG.getItem = function(key){ if (this !== localStorage) return og.call(this, key); return og.call(this, ok(key) ? ns(aktif, key) : key); };
+    SG.setItem = function(key, v){ if (this !== localStorage) return os.call(this, key, v); return os.call(this, ok(key) ? ns(aktif, key) : key, v); };
+    SG.removeItem = function(key){ if (this !== localStorage) return or.call(this, key); return or.call(this, ok(key) ? ns(aktif, key) : key); };
+    window.wpHapusData = function(){
+      var ks = [];
+      for (var i = 0; i < localStorage.length; i++){
+        var k = localStorage.key(i);
+        if (aktif === '1' ? ok(k) : k.indexOf('w' + aktif + ':') === 0) ks.push(k);
+      }
+      ks.forEach(function(k){ or.call(localStorage, k); });
+      try { sessionStorage.clear(); } catch(e){}
+    };
+  })();
+</script>
 <script>
 (function(){
   var KEY = 'catatan-warung-v1';
@@ -846,7 +877,7 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
   pilih('kul');
 
   /* ===== v0.3: versi, bahasa, tema, salin/tempel data ===== */
-  var VERSI = 'v0.7';
+  var VERSI = 'v0.8';
   var MON_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var LANG = {
     id: {mode:'Mode Tampilan', mL:'Mode Terang aktif', mD:'Mode Gelap aktif', pref:'Preferensi', trx:'Transaksi',
@@ -923,6 +954,8 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
     else if (a === 'png') simpanPng();
     else if (a === 'pdf') simpanPdf();
     else if (a === 'shr') bagikanPdf();
+    else if (a === 'wsw') pilihWarung(el.getAttribute('data-id'));
+    else if (a === 'wbaru') warungBaru();
   });
   function salin(ta){
     var v = ta.value;
@@ -986,6 +1019,39 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
     dlg('<h3>' + L().sec + '</h3><button class="zst" type="button" data-a="fid"><span class="zico">' + ICF + '</span><div class="zt"><b>' + L().fidN + '</b><span>' + L().fidNs + '</span></div>' + CHV + '</button><button class="zst" type="button" data-a="pinc"><span class="zico">' + ICK + '</span><div class="zt"><b>' + L().pinC + '</b><span>' + L().pinCs + '</span></div>' + CHV + '</button><div class="zbtn"><button type="button" data-a="x">' + L().tutup + '</button></div>');
   }
   $('sSec').onclick = bukaSec;
+  /* ganti warung: daftar warung dan pindah antar warung */
+  function wrgDaftar(){ try { var d = JSON.parse(localStorage.getItem('wp-daftar') || 'null'); if (d && d.length) return d; } catch(e){} return [{id:'1'}]; }
+  function wrgNama(id){
+    var nm = ''; try { nm = wpRaw.get(wpRaw.ns(id, 'warung-nama')) || ''; } catch(e){}
+    if (nm) return nm;
+    var idx = 0; wrgDaftar().forEach(function(x, i){ if (x.id === id) idx = i; });
+    return (lang === 'en' ? 'Shop ' : 'Warung ') + (idx + 1);
+  }
+  function bukaWrg(){
+    aktif = null;
+    var d = wrgDaftar(), cur = window.wpAktif, en = lang === 'en';
+    var h = '<h3>' + (en ? 'Switch shop' : 'Ganti warung') + '</h3>';
+    d.forEach(function(x){
+      h += '<button type="button" class="zst" data-a="wsw" data-id="' + esc(x.id) + '"><div class="zt"><b>' + esc(wrgNama(x.id)) + '</b><span>' + (x.id === cur ? (en ? 'Active now' : 'Sedang dipakai') : (en ? 'Has its own PIN and data' : 'PIN dan data sendiri')) + '</span></div></button>';
+    });
+    h += '<button type="button" class="zst" data-a="wbaru"><div class="zt"><b>+ ' + (en ? 'Add new shop' : 'Tambah warung baru') + '</b><span>' + (en ? 'Starts empty, with its own PIN' : 'Mulai kosong, dengan PIN baru') + '</span></div></button>';
+    h += '<div class="zbtn"><button type="button" data-a="x">' + L().tutup + '</button></div>';
+    dlg(h);
+  }
+  function pilihWarung(id){
+    if (!id || id === window.wpAktif){ dlgTutup(); return; }
+    try { wpRaw.set('wp-aktif', id); } catch(e){}
+    location.reload();
+  }
+  function warungBaru(){
+    var id = Date.now().toString(36), d = wrgDaftar().slice();
+    d.push({id: id});
+    try { wpRaw.set('wp-daftar', JSON.stringify(d)); wpRaw.set('wp-aktif', id); } catch(e){}
+    location.reload();
+  }
+  $('sWrg').onclick = bukaWrg;
+  $('wrgS').textContent = wrgNama(window.wpAktif);
+  $('wrgT').textContent = lang === 'en' ? 'Switch shop' : 'Ganti warung';
   function daftarFid(){
     if (!window.wpSec) return;
     window.wpSec.faceBaru(function(ok, why){ toast(ok ? L().fidOk : (why === 'lama' ? L().fidLamaBad : L().fidBad)); if (ok) dlgTutup(); });
@@ -1438,7 +1504,7 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
     else if (o === 'no') $('onb').style.display = 'none';
     else if (o === 'del'){
       if ($('oHp').value.trim().toUpperCase() !== T('kata')){ $('oMsg').textContent = T('lupaSalah'); return; }
-      try { localStorage.clear(); sessionStorage.clear(); } catch(e){} location.reload(); }
+      wpHapusData(); location.reload(); }
   });
   $('lupa').onclick = function(){ onbShow('lupa'); };
 
