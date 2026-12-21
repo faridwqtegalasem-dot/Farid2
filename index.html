@@ -1,4 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!doctype html><html><head>
+<script>
+window.__errs = [];
+window.addEventListener('error', function(e){ window.__errs.push('ERR: ' + (e.message || e.type) + ' @' + (e.filename || '').split('/').pop() + ':' + (e.lineno || '')); });
+window.addEventListener('unhandledrejection', function(e){ window.__errs.push('PROMISE: ' + (e.reason && e.reason.message || e.reason)); });
+</script>
+<meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1457,11 +1463,10 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
+
 <script id="debug-layar">
 (function(){
-  var errs = [];
-  window.addEventListener('error', function(e){ errs.push('ERR: ' + (e.message || e.type) + ' @' + (e.lineno || '')); });
-  window.addEventListener('unhandledrejection', function(e){ errs.push('PROMISE: ' + (e.reason && e.reason.message || e.reason)); });
+  var errs = window.__errs || [];
   window.addEventListener('load', function(){
     setTimeout(function(){
       var oc = document.getElementById('oc'), onb = document.getElementById('onb');
@@ -1478,5 +1483,4 @@ if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ 
     }, 1800);
   });
 })();
-</script>
-</body></html>
+</script></body></html>
