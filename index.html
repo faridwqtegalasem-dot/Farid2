@@ -349,7 +349,8 @@ body{font-family:var(--sans)}
 .lock{background:linear-gradient(180deg,#EEF4FF,#DCE8FB)}
 :root[data-theme="dark"] .lock{background:#0B1A36}
 .cover,.cv-frame,#onb{background:linear-gradient(160deg,#3D9BFF,#0A5AD6) !important}
-.cv-go{left:0 !important;top:0 !important;width:100% !important;height:100% !important;z-index:2}
+.cv-go{left:0 !important;top:0 !important;width:100% !important;height:100% !important;z-index:2;border-radius:0 !important;outline:0 !important;box-shadow:none !important;background:transparent !important;-webkit-tap-highlight-color:transparent !important}
+.cv-go:focus,.cv-go:active,.cv-go:focus-visible{outline:0 !important;background:transparent !important;box-shadow:none !important}
 .cv-brand{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;pointer-events:none}
 .cv-brand img{border-radius:28px;box-shadow:0 16px 36px rgba(0,0,0,.28)}
 .cv-name{font-size:34px;font-weight:800;letter-spacing:-.5px}
@@ -877,7 +878,7 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
   pilih('kul');
 
   /* ===== v0.3: versi, bahasa, tema, salin/tempel data ===== */
-  var VERSI = 'v0.9';
+  var VERSI = 'v1.0';
   var MON_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
   var LANG = {
     id: {mode:'Mode Tampilan', mL:'Mode Terang aktif', mD:'Mode Gelap aktif', pref:'Preferensi', trx:'Transaksi',
