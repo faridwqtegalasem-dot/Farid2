@@ -1457,4 +1457,26 @@ button.pri,.btn-pri,.btnp{background:linear-gradient(135deg,#3D9BFF,#0A5AD6) !im
 <script>
 if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 </script>
+<script id="debug-layar">
+(function(){
+  var errs = [];
+  window.addEventListener('error', function(e){ errs.push('ERR: ' + (e.message || e.type) + ' @' + (e.lineno || '')); });
+  window.addEventListener('unhandledrejection', function(e){ errs.push('PROMISE: ' + (e.reason && e.reason.message || e.reason)); });
+  window.addEventListener('load', function(){
+    setTimeout(function(){
+      var oc = document.getElementById('oc'), onb = document.getElementById('onb');
+      var box = document.createElement('div');
+      box.style.cssText = 'position:fixed;left:6px;right:6px;bottom:6px;z-index:999;background:#000;color:#0f0;font:11px/1.4 monospace;padding:8px;border-radius:8px;white-space:pre-wrap;word-break:break-all;max-height:40vh;overflow:auto';
+      var txt = 'DEBUG WarungPro\n';
+      txt += 'oc ada: ' + !!oc + ' | isi(panjang): ' + (oc ? oc.innerHTML.length : '-') + '\n';
+      if (onb) { var c = getComputedStyle(onb); txt += 'onb display: ' + c.display + ' opacity: ' + c.opacity + ' z: ' + c.zIndex + '\n'; }
+      if (oc) { var d = getComputedStyle(oc); var r = oc.getBoundingClientRect(); txt += 'oc display: ' + d.display + ' vis: ' + d.visibility + ' op: ' + d.opacity + ' | box: ' + Math.round(r.width) + 'x' + Math.round(r.height) + ' top ' + Math.round(r.top) + '\n'; }
+      txt += 'layar: ' + innerWidth + 'x' + innerHeight + ' | bahasa: ' + (localStorage.getItem('warung-lang') || '-') + '\n';
+      txt += 'error: ' + (errs.length ? errs.join(' ; ') : 'tidak ada') + '\n';
+      box.textContent = txt;
+      document.body.appendChild(box);
+    }, 1800);
+  });
+})();
+</script>
 </body></html>
